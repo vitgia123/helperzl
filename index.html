@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zalo OA Token Helper — HanoiSkyTours</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&display=swap');
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#060D1A;
+    --surface:#0D1B2E;
+    --card:#112235;
+    --border:rgba(255,255,255,.08);
+    --sky:#0EA5E9;
+    --sky2:#38BDF8;
+    --green:#10B981;
+    --red:#F43F5E;
+    --orange:#F59E0B;
+    --ink:#F0F6FF;
+    --ink3:#94A3B8;
+    --ink4:#64748B;
+  }
+  body{font-family:'Sora',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;overflow-x:hidden}
+
+  /* Background mesh */
+  body::before{content:'';position:fixed;inset:0;background:
+    radial-gradient(ellipse 60% 50% at 20% 20%, rgba(14,165,233,.08) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 80% 80%, rgba(16,185,129,.06) 0%, transparent 60%);
+    pointer-events:none}
+
+  .wrap{width:100%;max-width:520px;position:relative;z-index:1}
+
+  /* Header */
+  .hd{text-align:center;margin-bottom:32px}
+  .hd-logo{display:inline-flex;align-items:center;gap:10px;background:rgba(14,165,233,.1);border:1px solid rgba(14,165,233,.2);border-radius:100px;padding:8px 18px;margin-bottom:20px}
+  .hd-logo-ico{font-size:20px}
+  .hd-logo-txt{font-size:13px;font-weight:700;color:var(--sky)}
+  .hd-title{font-size:26px;font-weight:800;line-height:1.2;margin-bottom:8px}
+  .hd-title span{background:linear-gradient(135deg,var(--sky),var(--sky2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .hd-sub{font-size:13px;color:var(--ink3);line-height:1.6}
+
+  /* Card */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px;margin-bottom:16px;position:relative;overflow:hidden}
+  .card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(14,165,233,.3),transparent)}
+  .card-title{font-size:13px;font-weight:700;color:var(--sky);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+  .card-title::before{content:'';width:3px;height:14px;background:var(--sky);border-radius:2px}
+
+  /* Steps */
+  .step{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+  .step:last-child{margin-bottom:0}
+  .step-num{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--sky),#0284C7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px}
+  .step-txt{font-size:13px;color:var(--ink3);line-height:1.6}
+  .step-txt b{color:var(--ink);font-weight:600}
+
+  /* Form */
+  .fg{margin-bottom:14px}
+  .fg label{display:block;font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+  .fg input{width:100%;padding:12px 14px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;color:var(--ink);font-size:13px;font-family:inherit;outline:none;transition:border-color .2s}
+  .fg input:focus{border-color:var(--sky)}
+  .fg input::placeholder{color:var(--ink4)}
+
+  /* Buttons */
+  .btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn-sky{background:linear-gradient(135deg,var(--sky),#0284C7);color:#fff;box-shadow:0 4px 20px rgba(14,165,233,.3)}
+  .btn-sky:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(14,165,233,.4)}
+  .btn-sky:active{transform:translateY(0)}
+  .btn-ghost{background:rgba(255,255,255,.06);color:var(--ink3);border:1px solid var(--border)}
+  .btn-ghost:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+
+  /* Result box */
+  #result-box{display:none;margin-top:16px}
+  .result-card{background:var(--surface);border:1.5px solid var(--green);border-radius:12px;padding:16px}
+  .result-card.error{border-color:var(--red)}
+  .result-label{font-size:11px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+  .result-card.error .result-label{color:var(--red)}
+  .token-display{background:var(--bg);border-radius:8px;padding:12px;font-size:11px;font-family:monospace;color:var(--sky2);word-break:break-all;line-height:1.6;margin-bottom:10px;border:1px solid var(--border)}
+  .copy-btn{padding:9px 16px;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);border-radius:8px;color:var(--green);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;display:flex;align-items:center;gap:6px}
+  .copy-btn:hover{background:rgba(16,185,129,.25)}
+
+  /* Info boxes */
+  .info{background:rgba(14,165,233,.06);border:1px solid rgba(14,165,233,.15);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--ink3);line-height:1.7;margin-bottom:16px}
+  .info b{color:var(--sky)}
+
+  .warn{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--ink3);line-height:1.7;margin-top:14px}
+  .warn b{color:var(--orange)}
+
+  /* Loading */
+  .loading{display:none;align-items:center;justify-content:center;gap:10px;padding:14px;color:var(--ink3);font-size:13px}
+  .spin{width:18px;height:18px;border:2px solid rgba(14,165,233,.2);border-top-color:var(--sky);border-radius:50%;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Divider */
+  .divider{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--ink4);font-size:11px}
+  .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+  /* Token field copy */
+  .field-copy{position:relative}
+  .field-copy input{padding-right:44px}
+  .field-copy .copy-ico{position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--ink4);font-size:16px;transition:color .2s}
+  .field-copy .copy-ico:hover{color:var(--sky)}
+
+  /* Footer */
+  .footer{text-align:center;font-size:11px;color:var(--ink4);margin-top:20px;line-height:1.7}
+  .footer a{color:var(--sky);text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- Header -->
+  <div class="hd">
+    <div class="hd-logo">
+      <span class="hd-logo-ico">✈️</span>
+      <span class="hd-logo-txt">HanoiSkyTours Internal Tool</span>
+    </div>
+    <div class="hd-title">Lấy <span>Zalo OA</span><br>Access Token</div>
+    <div class="hd-sub">Công cụ nội bộ — chỉ dùng 1 lần, token có hiệu lực 3 tháng</div>
+  </div>
+
+  <!-- App Info Card -->
+  <div class="card">
+    <div class="card-title">⚙️ Thông tin ứng dụng</div>
+    <div class="fg">
+      <label>App ID</label>
+      <div class="field-copy">
+        <input id="app-id" value="622242841106064530" readonly>
+        <span class="copy-ico" onclick="copyField('app-id')">📋</span>
+      </div>
+    </div>
+    <div class="fg" style="margin-bottom:0">
+      <label>App Secret Key</label>
+      <div class="field-copy">
+        <input id="app-secret" type="password" placeholder="Dán Secret Key của app vào đây">
+        <span class="copy-ico" onclick="toggleSecret()" id="secret-eye">👁</span>
+      </div>
+    </div>
+    <div class="info" style="margin-top:14px;margin-bottom:0">
+      Secret Key lấy tại: <b>developers.zalo.me</b> → Ứng dụng "Xác nhận thanh toán KH" → <b>Khóa bí mật của ứng dụng</b> (nhấn icon mắt để xem)
+    </div>
+  </div>
+
+  <!-- Step 1: Get Code -->
+  <div class="card">
+    <div class="card-title">Bước 1 — Lấy Authorization Code</div>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-txt">Nhấn nút bên dưới → Zalo sẽ hỏi xác nhận cấp quyền cho OA <b>Hanoi Skytours</b></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-txt">Nhấn <b>"Đồng ý"</b> → trình duyệt sẽ redirect về trang này kèm code</div>
+    </div>
+    <div class="step" style="margin-bottom:16px">
+      <div class="step-num">3</div>
+      <div class="step-txt">Code sẽ tự động điền vào ô bên dưới</div>
+    </div>
+    <button class="btn btn-sky" onclick="getAuthCode()">
+      🔑 Xác thực với Zalo OA
+    </button>
+  </div>
+
+  <!-- Step 2: Exchange Token -->
+  <div class="card">
+    <div class="card-title">Bước 2 — Đổi lấy Access Token</div>
+    <div class="fg">
+      <label>Authorization Code (tự điền sau Bước 1)</label>
+      <input id="auth-code" placeholder="Code sẽ tự điền vào đây sau khi xác thực...">
+    </div>
+    <div class="loading" id="loading">
+      <div class="spin"></div>
+      Đang lấy token...
+    </div>
+    <button class="btn btn-sky" onclick="exchangeToken()" id="exchange-btn">
+      ⚡ Lấy Access Token
+    </button>
+    <div class="warn">
+      ⚠️ <b>Lưu ý:</b> Vì CORS, bước này cần chạy qua proxy. Nếu thất bại em sẽ dùng cách thủ công thay thế.
+    </div>
+
+    <!-- Result -->
+    <div id="result-box">
+      <div class="divider">Kết quả</div>
+      <div class="result-card" id="result-card">
+        <div class="result-label" id="result-label">✅ Access Token</div>
+        <div class="token-display" id="token-display"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="copy-btn" onclick="copyToken()">📋 Copy Token</button>
+          <button class="copy-btn" style="background:rgba(14,165,233,.1);border-color:rgba(14,165,233,.2);color:var(--sky)" onclick="goToCRM()">🚀 Dán vào CRM</button>
+        </div>
+        <div id="token-meta" style="font-size:11px;color:var(--ink4);margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual fallback -->
+  <div class="card">
+    <div class="card-title">📋 Cách thủ công (nếu tự động lỗi)</div>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-txt">Sau Bước 1, copy <b>toàn bộ URL</b> trên thanh địa chỉ trình duyệt</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-txt">Gửi URL đó cho <b>em (Claude)</b> → em đổi thành token trong 1 phút</div>
+    </div>
+    <div class="step" style="margin-bottom:0">
+      <div class="step-num">3</div>
+      <div class="step-txt">Dán token vào CRM: <b>Cài Đặt → ZNS → Access Token → Lưu</b></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Công cụ nội bộ HanoiSkyTours · Không lưu trữ bất kỳ dữ liệu nào<br>
+    <a href="https://skycrm-demo.vercel.app" target="_blank">→ Về Sky CRM</a>
+  </div>
+</div>
+
+<script>
+const APP_ID = '622242841106064530';
+const REDIRECT_URI = window.location.href.split('?')[0];
+
+// PKCE helpers
+async function sha256(plain){
+  const enc = new TextEncoder();
+  const hash = await crypto.subtle.digest('SHA-256', enc.encode(plain));
+  return hash;
+}
+function base64urlencode(a){
+  return btoa(String.fromCharCode(...new Uint8Array(a)))
+    .replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+}
+function generateVerifier(){
+  const arr = new Uint8Array(32);
+  crypto.getRandomValues(arr);
+  return base64urlencode(arr);
+}
+async function generateChallenge(verifier){
+  const hash = await sha256(verifier);
+  return base64urlencode(hash);
+}
+
+async function getAuthCode(){
+  const verifier = generateVerifier();
+  const challenge = await generateChallenge(verifier);
+  sessionStorage.setItem('pkce_verifier', verifier);
+
+  const url = `https://oauth.zaloapp.com/v4/oa/permission?app_id=${APP_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&code_challenge=${challenge}&state=skycrm`;
+  window.location.href = url;
+}
+
+async function exchangeToken(){
+  const code = document.getElementById('auth-code').value.trim();
+  const secret = document.getElementById('app-secret').value.trim();
+  const verifier = sessionStorage.getItem('pkce_verifier') || '';
+
+  if(!code){ alert('Chưa có code! Thực hiện Bước 1 trước.'); return; }
+  if(!secret){ alert('Vui lòng nhập Secret Key của app!'); return; }
+
+  document.getElementById('loading').style.display = 'flex';
+  document.getElementById('exchange-btn').style.display = 'none';
+  document.getElementById('result-box').style.display = 'none';
+
+  try {
+    // Try direct API call (may fail due to CORS)
+    const res = await fetch('https://oauth.zaloapp.com/v4/oa/access_token', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'secret_key': secret
+      },
+      body: new URLSearchParams({
+        code,
+        app_id: APP_ID,
+        grant_type: 'authorization_code',
+        code_verifier: verifier
+      })
+    });
+    const data = await res.json();
+    showResult(data);
+  } catch(e) {
+    // CORS blocked — show manual instructions
+    showManualInstructions(code, secret, verifier);
+  }
+
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('exchange-btn').style.display = 'flex';
+}
+
+function showResult(data){
+  const box = document.getElementById('result-box');
+  const card = document.getElementById('result-card');
+  const label = document.getElementById('result-label');
+  const display = document.getElementById('token-display');
+  const meta = document.getElementById('token-meta');
+
+  box.style.display = 'block';
+
+  if(data.access_token){
+    card.className = 'result-card';
+    label.textContent = '✅ Lấy token thành công!';
+    display.textContent = data.access_token;
+    sessionStorage.setItem('zalo_access_token', data.access_token);
+    const exp = data.expires_in ? Math.round(data.expires_in/86400) + ' ngày' : '3 tháng';
+    meta.textContent = `Hiệu lực: ${exp} · Refresh token: ${data.refresh_token ? 'Có' : 'Không'}`;
+  } else {
+    card.className = 'result-card error';
+    label.textContent = '❌ Lỗi';
+    display.textContent = JSON.stringify(data, null, 2);
+    meta.textContent = '';
+  }
+}
+
+function showManualInstructions(code, secret, verifier){
+  const box = document.getElementById('result-box');
+  const card = document.getElementById('result-card');
+  const label = document.getElementById('result-label');
+  const display = document.getElementById('token-display');
+  const meta = document.getElementById('token-meta');
+
+  box.style.display = 'block';
+  card.className = 'result-card error';
+  label.textContent = '⚠️ CORS — Dùng lệnh curl sau:';
+
+  const curlCmd = `curl -X POST https://oauth.zaloapp.com/v4/oa/access_token \\
+  -H "secret_key: ${secret}" \\
+  -H "Content-Type: application/x-www-form-urlencoded" \\
+  -d "code=${code}&app_id=${APP_ID}&grant_type=authorization_code&code_verifier=${verifier}"`;
+
+  display.textContent = curlCmd;
+  meta.innerHTML = '💡 Copy lệnh trên → gửi cho <b style="color:var(--sky)">em (Claude)</b> để lấy token!';
+}
+
+function copyToken(){
+  const token = document.getElementById('token-display').textContent;
+  navigator.clipboard.writeText(token).then(()=>{
+    const btn = event.target;
+    const orig = btn.innerHTML;
+    btn.innerHTML = '✅ Đã copy!';
+    setTimeout(()=>btn.innerHTML=orig, 2000);
+  });
+}
+
+function copyField(id){
+  const val = document.getElementById(id).value;
+  navigator.clipboard.writeText(val).then(()=>{ });
+}
+
+function toggleSecret(){
+  const inp = document.getElementById('app-secret');
+  const eye = document.getElementById('secret-eye');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  eye.textContent = inp.type === 'password' ? '👁' : '🙈';
+}
+
+function goToCRM(){
+  window.open('https://skycrm-demo.vercel.app', '_blank');
+}
+
+// Auto-detect code from URL on page load
+(function(){
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  const error = params.get('error_code');
+
+  if(code){
+    document.getElementById('auth-code').value = code;
+    // Clean URL
+    window.history.replaceState({}, '', window.location.pathname);
+    // Show success hint
+    document.getElementById('auth-code').style.borderColor = 'var(--green)';
+    // Auto scroll to step 2
+    setTimeout(()=>{
+      document.getElementById('exchange-btn').scrollIntoView({behavior:'smooth', block:'center'});
+    }, 500);
+  }
+
+  if(error){
+    document.getElementById('auth-code').style.borderColor = 'var(--red)';
+    document.getElementById('auth-code').placeholder = 'Lỗi: ' + (params.get('error_name')||error);
+  }
+})();
+</script>
+</body>
+</html>
